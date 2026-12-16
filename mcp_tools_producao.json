@@ -1,0 +1,1693 @@
+{
+  "server": {
+    "url": "https://conexoesapp-pplmotorsadm.kgn6uc.easypanel.host/mcp",
+    "transport": "streamable-http",
+    "auth": "Authorization: Bearer <MCP_TOKEN>"
+  },
+  "tools": [
+    {
+      "name": "financeiro_resumo",
+      "description": "Retorna o resumo financeiro do AutoCerto (receitas, despesas, a pagar/receber).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "financeiro_contas",
+      "description": "Lista contas bancárias disponíveis para lançamento (ContaBancaria.Codigo).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "financeiro_formas_pagamento",
+      "description": "Lista formas de pagamento (FormaPagamento.Codigo), ex: PIX=13.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "financeiro_categorias",
+      "description": "Lista categorias do formulário. type=1 receita, type=2 despesa.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "type": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 1
+              },
+              {
+                "type": "number",
+                "const": 2
+              }
+            ],
+            "description": "1=receita, 2=despesa"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "financeiro_buscar_veiculos",
+      "description": "Busca veículos por placa ou texto (mín. 3 chars). Retorna {id,text}. Use o id como vehicleCode no lançamento.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 3,
+            "description": "Placa ou trecho, ex: AAA-1234"
+          },
+          "status": {
+            "description": "statusVeiculo: 1=Ativo (padrão), 2=Inativo",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "financeiro_buscar_clientes",
+      "description": "Busca clientes/fornecedores por nome ou documento. Retorna {id,text}. Use o id como clientCode.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Nome, CPF ou CNPJ"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "financeiro_buscar_funcionarios",
+      "description": "Busca funcionários por nome. Retorna {id,text}. Use o id como employeeCode.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Nome do funcionário"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "financeiro_consultar",
+      "description": "Consulta lançamentos financeiros com filtros. type: 0=todos, 1=receita, 2=despesa. Datas dd/MM/yyyy.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "type": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 0
+              },
+              {
+                "type": "number",
+                "const": 1
+              },
+              {
+                "type": "number",
+                "const": 2
+              }
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^\\d{2}\\/\\d{2}\\/\\d{4}$"
+          },
+          "endDate": {
+            "type": "string",
+            "pattern": "^\\d{2}\\/\\d{2}\\/\\d{4}$"
+          },
+          "description": {
+            "type": "string"
+          },
+          "category": {
+            "description": "Código da categoria",
+            "type": "string"
+          },
+          "account": {
+            "description": "Código da conta",
+            "type": "string"
+          },
+          "vehicle": {
+            "description": "Código do veículo (filtro)",
+            "type": "string"
+          },
+          "employee": {
+            "description": "Código do funcionário (filtro)",
+            "type": "string"
+          },
+          "supplier": {
+            "description": "Código fornecedor (filtro)",
+            "type": "string"
+          },
+          "paid": {
+            "description": "-1=todos, 0=não pago, 1=pago",
+            "anyOf": [
+              {
+                "type": "number",
+                "const": -1
+              },
+              {
+                "type": "number",
+                "const": 0
+              },
+              {
+                "type": "number",
+                "const": 1
+              }
+            ]
+          },
+          "length": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "financeiro_lancar",
+      "description": "Cria um lançamento (receita ou despesa). Se o usuário mandar foto da nota, passe em attachments (contentBase64 ou imageUrl) — o arquivo vai para o lançamento no AutoCerto. Retorna Success, ValueResult (id) e attachments.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "type": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 1
+              },
+              {
+                "type": "number",
+                "const": 2
+              }
+            ],
+            "description": "1=receita, 2=despesa"
+          },
+          "categoryCode": {
+            "type": "string",
+            "description": "CategoriaTransacao.Codigo"
+          },
+          "accountCode": {
+            "type": "string",
+            "description": "ContaBancaria.Codigo"
+          },
+          "paymentMethodCode": {
+            "type": "string",
+            "description": "FormaPagamento.Codigo, ex: 13=PIX"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "subtotal": {
+            "type": "string",
+            "description": "Valor em formato BR, ex: \"123,45\" ou \"2500,00\""
+          },
+          "transactionDate": {
+            "type": "string",
+            "pattern": "^\\d{2}\\/\\d{2}\\/\\d{4}$"
+          },
+          "competence": {
+            "type": "string",
+            "pattern": "^\\d{2}\\/\\d{2}\\/\\d{4}$"
+          },
+          "vehicleCode": {
+            "description": "Veiculo.Codigo — id do autocomplete",
+            "type": "string"
+          },
+          "clientCode": {
+            "description": "ClienteRevenda.Codigo — cliente/fornecedor",
+            "type": "string"
+          },
+          "employeeCode": {
+            "description": "Funcionario.Codigo",
+            "type": "string"
+          },
+          "costInVehicle": {
+            "description": "Marca custo no veículo",
+            "type": "boolean"
+          },
+          "statusVehicle": {
+            "description": "1=Ativo, 2=Inativo",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "paid": {
+            "type": "boolean"
+          },
+          "paymentDate": {
+            "type": "string",
+            "pattern": "^\\d{2}\\/\\d{2}\\/\\d{4}$"
+          },
+          "observation": {
+            "type": "string"
+          },
+          "interest": {
+            "type": "string",
+            "description": "Valor em formato BR, ex: \"123,45\" ou \"2500,00\""
+          },
+          "discount": {
+            "type": "string",
+            "description": "Valor em formato BR, ex: \"123,45\" ou \"2500,00\""
+          },
+          "attachments": {
+            "description": "Fotos/PDFs da nota fiscal — anexados no lançamento",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "filename": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Ex: nota.jpg ou recibo.pdf"
+                },
+                "contentBase64": {
+                  "description": "Base64 da imagem/PDF (aceita data URL)",
+                  "type": "string"
+                },
+                "imageUrl": {
+                  "description": "URL da foto para baixar e anexar",
+                  "type": "string",
+                  "format": "uri"
+                },
+                "mimeType": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "filename"
+              ]
+            }
+          }
+        },
+        "required": [
+          "type",
+          "categoryCode",
+          "accountCode",
+          "paymentMethodCode",
+          "description",
+          "subtotal",
+          "transactionDate",
+          "competence"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "financeiro_anexar",
+      "description": "Anexa foto/PDF da nota a um lançamento já existente. Use quando o usuário enviar a imagem depois do lançamento.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Código da transação"
+          },
+          "attachments": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "filename": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Ex: nota.jpg ou recibo.pdf"
+                },
+                "contentBase64": {
+                  "description": "Base64 da imagem/PDF (aceita data URL)",
+                  "type": "string"
+                },
+                "imageUrl": {
+                  "description": "URL da foto para baixar e anexar",
+                  "type": "string",
+                  "format": "uri"
+                },
+                "mimeType": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "filename"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "attachments"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "financeiro_editar",
+      "description": "Edita um lançamento existente: lê o formulário atual e aplica apenas os campos informados.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Código da transação"
+          },
+          "description": {
+            "type": "string"
+          },
+          "subtotal": {
+            "type": "string",
+            "description": "Valor em formato BR, ex: \"123,45\" ou \"2500,00\""
+          },
+          "transactionDate": {
+            "type": "string",
+            "pattern": "^\\d{2}\\/\\d{2}\\/\\d{4}$"
+          },
+          "competence": {
+            "type": "string",
+            "pattern": "^\\d{2}\\/\\d{2}\\/\\d{4}$"
+          },
+          "categoryCode": {
+            "type": "string"
+          },
+          "accountCode": {
+            "type": "string"
+          },
+          "paymentMethodCode": {
+            "type": "string"
+          },
+          "vehicleCode": {
+            "type": "string"
+          },
+          "clientCode": {
+            "type": "string"
+          },
+          "employeeCode": {
+            "type": "string"
+          },
+          "costInVehicle": {
+            "type": "boolean"
+          },
+          "paid": {
+            "type": "boolean"
+          },
+          "paymentDate": {
+            "type": "string",
+            "pattern": "^\\d{2}\\/\\d{2}\\/\\d{4}$"
+          },
+          "observation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "financeiro_excluir",
+      "description": "Exclui um lançamento pelo id (Código).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "financeiro_marcar_pago",
+      "description": "Marca um lançamento como pago (abre o modal de pagamento e salva via SalvarPagamento). Opcional: data, conta e forma de pagamento.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "paymentDate": {
+            "description": "Data do pagamento dd/MM/yyyy (padrão: hoje)",
+            "type": "string",
+            "pattern": "^\\d{2}\\/\\d{2}\\/\\d{4}$"
+          },
+          "accountCode": {
+            "description": "ContaBancariaPagto — senão usa a do modal",
+            "type": "string"
+          },
+          "paymentMethodCode": {
+            "description": "FormaPagamentoPagto — senão usa a do modal",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "veiculos_consulta_placa",
+      "description": "Consulta dados do veículo pela placa (marca, modelo, anos, versão, cor, etc.). Use antes de cadastrar ou para conferir.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "plate": {
+            "type": "string",
+            "minLength": 7,
+            "description": "Placa, ex: ABC1D23 ou ABC-1D23"
+          }
+        },
+        "required": [
+          "plate"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "veiculos_listar_marcas",
+      "description": "Lista marcas por tipo de veículo (Value/Caption). Use Value como brandCode.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "vehicleType": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 1
+              },
+              {
+                "type": "number",
+                "const": 2
+              },
+              {
+                "type": "number",
+                "const": 3
+              }
+            ],
+            "description": "1=carro, 2=moto, 3=caminhão"
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "veiculos_listar_modelos",
+      "description": "Lista modelos de uma marca. Use Value como modelCode.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "brandCode": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "brandCode"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "veiculos_listar_anos",
+      "description": "Lista anos de fabricação; com manufactureYear, lista anos modelo possíveis.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "manufactureYear": {
+            "type": [
+              "string",
+              "number"
+            ]
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "veiculos_listar_versoes",
+      "description": "Lista versões FIPE para modelo + ano modelo. Use Value como versionCode.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "modelCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "modelYear": {
+            "type": [
+              "string",
+              "number"
+            ]
+          }
+        },
+        "required": [
+          "modelCode",
+          "modelYear"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "veiculos_listar_opcoes",
+      "description": "Listas auxiliares do cadastro: combustível, cor, câmbio, portas ou categorias (carroceria).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "fuel",
+              "color",
+              "transmission",
+              "doors",
+              "category"
+            ]
+          },
+          "vehicleType": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 1
+              },
+              {
+                "type": "number",
+                "const": 2
+              },
+              {
+                "type": "number",
+                "const": 3
+              }
+            ],
+            "description": "1=carro, 2=moto, 3=caminhão"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "veiculos_cadastrar",
+      "description": "Cadastra veículo no estoque AutoCerto. Com placa, busca dados automaticamente (fromPlate=true). Opcionais: km, preço, observação. Se a placa já existir, use allowDuplicatePlate=true. Retorna Success e vehicleId quando possível.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "plate": {
+            "description": "Placa; obrigatória salvo zeroKm",
+            "type": "string",
+            "minLength": 7
+          },
+          "zeroKm": {
+            "type": "boolean"
+          },
+          "fromPlate": {
+            "description": "Preenche pela placa (padrão true)",
+            "type": "boolean"
+          },
+          "allowDuplicatePlate": {
+            "type": "boolean"
+          },
+          "vehicleType": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 1
+              },
+              {
+                "type": "number",
+                "const": 2
+              },
+              {
+                "type": "number",
+                "const": 3
+              }
+            ],
+            "description": "1=carro, 2=moto, 3=caminhão"
+          },
+          "brandCode": {
+            "type": "string"
+          },
+          "modelCode": {
+            "type": "string"
+          },
+          "yearManufacture": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "yearModel": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "versionCode": {
+            "type": "string"
+          },
+          "categoryCode": {
+            "type": "string"
+          },
+          "fuelCode": {
+            "type": "string"
+          },
+          "colorCode": {
+            "type": "string"
+          },
+          "transmissionCode": {
+            "type": "string"
+          },
+          "doors": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "mileage": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "chassis": {
+            "type": "string"
+          },
+          "renavam": {
+            "type": "string"
+          },
+          "price": {
+            "description": "Preço site, ex: \"45000,00\"",
+            "type": "string"
+          },
+          "classifiedPrice": {
+            "type": "string",
+            "description": "Valor em formato BR, ex: \"123,45\" ou \"2500,00\""
+          },
+          "observation": {
+            "type": "string"
+          },
+          "optionalIds": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "number"
+              ]
+            }
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "veiculo_ativar_site",
+      "description": "Ativa o anúncio do veículo no site da PPL Motors (pplmotors.com.br). Use financeiro_buscar_veiculos para obter o vehicleId. ATENÇÃO: altera dados de produção.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "vehicleId": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "ID interno do veículo no AutoCerto"
+          }
+        },
+        "required": [
+          "vehicleId"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "veiculo_pausar_site",
+      "description": "Pausa/desativa o anúncio do veículo no site da PPL Motors (pplmotors.com.br). Use financeiro_buscar_veiculos para obter o vehicleId. ATENÇÃO: altera dados de produção.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "vehicleId": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "ID interno do veículo no AutoCerto"
+          }
+        },
+        "required": [
+          "vehicleId"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "veiculo_listar_documentos",
+      "description": "Lista os documentos anexados a um veículo no AutoCerto (DocumentoVeiculo). Retorna id, descrição, tipo, data de inserção e URL de visualização (PDF quando disponível).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "vehicleId": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "ID interno do veículo no AutoCerto"
+          }
+        },
+        "required": [
+          "vehicleId"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "veiculo_salvar_documento",
+      "description": "Faz upload de um documento para um veículo no AutoCerto (DocumentoVeiculo/Salvar). O arquivo deve ser fornecido em base64. Tipos aceitos: Outros, Entrada, Saida. ATENÇÃO: grava em produção.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "vehicleId": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "ID interno do veículo no AutoCerto"
+          },
+          "descricao": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Descrição do documento, ex: 'CRLV 2024'"
+          },
+          "tipoDocumento": {
+            "type": "string",
+            "enum": [
+              "Outros",
+              "Entrada",
+              "Saida"
+            ],
+            "description": "Tipo do documento"
+          },
+          "fileBase64": {
+            "description": "Conteúdo do arquivo em base64",
+            "type": "string"
+          },
+          "fileName": {
+            "description": "Nome do arquivo com extensão, ex: 'crlv.pdf'",
+            "type": "string"
+          },
+          "mimeType": {
+            "description": "MIME type do arquivo, ex: 'application/pdf'",
+            "type": "string"
+          }
+        },
+        "required": [
+          "vehicleId",
+          "descricao",
+          "tipoDocumento"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "devolucao_confirmar",
+      "description": "Verifica se um veículo pode ser devolvido (status elegível para devolução) no AutoCerto. Retorna Success=true se o veículo está em condições de devolução. Operação somente leitura — não altera nada.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "idVeiculo": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "ID interno do veículo no AutoCerto"
+          }
+        },
+        "required": [
+          "idVeiculo"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "devolucao_devolver_veiculo",
+      "description": "Executa a devolução de um veículo no AutoCerto (Veiculo.Status=4). ATENÇÃO: operação irreversível que grava em produção. Confirme com devolucao_confirmar antes.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "idVeiculo": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "ID interno do veículo no AutoCerto"
+          },
+          "observacao": {
+            "description": "Observação pública da devolução",
+            "type": "string"
+          },
+          "observacaoInterna": {
+            "description": "Observação interna",
+            "type": "string"
+          },
+          "lancamentoDevolucao": {
+            "description": "Lançamento financeiro: 1=excluir transações, 2=manter, 3=estornar",
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 1
+              },
+              {
+                "type": "number",
+                "const": 2
+              },
+              {
+                "type": "number",
+                "const": 3
+              }
+            ]
+          },
+          "dataTransacao": {
+            "description": "Data da transação (dd/MM/yyyy)",
+            "type": "string",
+            "pattern": "^\\d{2}\\/\\d{2}\\/\\d{4}$"
+          },
+          "dataDevolucao": {
+            "description": "Data da devolução (dd/MM/yyyy)",
+            "type": "string",
+            "pattern": "^\\d{2}\\/\\d{2}\\/\\d{4}$"
+          },
+          "renavan": {
+            "description": "RENAVAN do veículo",
+            "type": "string"
+          },
+          "quilometragem": {
+            "description": "Quilometragem no momento da devolução",
+            "type": "string"
+          }
+        },
+        "required": [
+          "idVeiculo"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "devolucao_cancelar",
+      "description": "Cancela uma devolução em andamento de um veículo no AutoCerto. ATENÇÃO: grava em produção.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "idVeiculo": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "ID interno do veículo no AutoCerto"
+          }
+        },
+        "required": [
+          "idVeiculo"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "leads_contadores",
+      "description": "Somente leitura. Contadores das pastas do Gerenciador de Leads (pendentes, em andamento, agendados, todos...).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "leads_listar",
+      "description": "Somente leitura. Leads de uma pasta do Gerenciador (25 por página). Devolve APENAS nome, telefone, veículo de interesse, data e hora em que o lead chegou. Pastas: pend, semv, semapoio, pri, and, atr, ag, agatr, aghoje, agfut, aprov, todos, hoje.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "pasta": {
+            "type": "string",
+            "enum": [
+              "pend",
+              "semv",
+              "semapoio",
+              "pri",
+              "and",
+              "atr",
+              "ag",
+              "agatr",
+              "aghoje",
+              "agfut",
+              "aprov",
+              "todos",
+              "hoje"
+            ],
+            "description": "Pasta do gerenciador; 'todos' lista tudo"
+          },
+          "busca": {
+            "type": "string"
+          },
+          "pagina": {
+            "description": "Padrão 1",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "vendedores": {
+            "description": "IDs de vendedores (leads_catalogos)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "midias": {
+            "description": "IDs de mídias/origens (leads_catalogos)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "temperaturas": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "marcadores": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "pasta"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "leads_consulta",
+      "description": "Somente leitura. Consulta retroativa de leads (o sistema só guarda os últimos 6 meses). Devolve APENAS nome, telefone, veículo de interesse, data e hora em que o lead chegou.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "dataInicial": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "dataFinal": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "todasPaginas": {
+            "description": "Percorre as páginas (até maxPaginas). Padrão: só a página indicada",
+            "type": "boolean"
+          },
+          "pagina": {
+            "description": "Padrão 1 (ignorado com todasPaginas)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "maxPaginas": {
+            "description": "Padrão 10",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "midia": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "vendedor": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nome": {
+            "type": "string"
+          },
+          "veiculo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "dataInicial",
+          "dataFinal"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "leads_buscar_clientes",
+      "description": "Somente leitura. Busca leads por nome (mínimo 2 letras). Devolve APENAS nome, telefone, último veículo de interesse, data e hora.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "busca": {
+            "type": "string",
+            "minLength": 2
+          },
+          "pagina": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "busca"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "leads_catalogos",
+      "description": "Somente leitura. Catálogos dos filtros de leads: mídias/origens, sub-status, vendedores, marcadores, interesses e colunas do kanban.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "veiculos_listar_estoque",
+      "description": "Somente leitura. Lista o estoque (preço do site/classificados, dias em estoque, estado por portal). status: 0 todos, 1 ativos, 3 inativos.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "status": {
+            "description": "Padrão 0 (todos)",
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 0
+              },
+              {
+                "type": "number",
+                "const": 1
+              },
+              {
+                "type": "number",
+                "const": 3
+              }
+            ]
+          },
+          "busca": {
+            "type": "string"
+          },
+          "placa": {
+            "type": "string"
+          },
+          "anoDe": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "anoAte": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "precoDe": {
+            "type": "number"
+          },
+          "precoAte": {
+            "type": "number"
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "veiculo_detalhe",
+      "description": "Somente leitura. Dados completos de um veículo (tela Editar): campos, opcionais selecionados e fotos. Não grava nada.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "idVeiculo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d+$"
+              },
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              }
+            ],
+            "description": "ID interno do veículo no AutoCerto"
+          }
+        },
+        "required": [
+          "idVeiculo"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "veiculo_fotos",
+      "description": "Somente leitura. Lista as fotos de um veículo (ordem, URL). Não envia, reordena nem exclui fotos.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "idVeiculo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d+$"
+              },
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              }
+            ],
+            "description": "ID interno do veículo no AutoCerto"
+          }
+        },
+        "required": [
+          "idVeiculo"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "veiculo_acessos_site",
+      "description": "Somente leitura. Gráfico de acessos ao anúncio do veículo no site.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "idVeiculo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d+$"
+              },
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              }
+            ],
+            "description": "ID interno do veículo no AutoCerto"
+          }
+        },
+        "required": [
+          "idVeiculo"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "integrador_resumo",
+      "description": "Somente leitura. Relatório de integração com os portais (anúncios, planos, desativados). Não devolve e-mail/login dos portais.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "veiculo_historico_alteracoes",
+      "description": "Somente leitura. Log de alterações do sistema (cadastro/edição/exclusão por usuário e veículo). Padrão: últimos 30 dias; máximo 6 meses.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "dataInicial": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "dataFinal": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "usuario": {
+            "type": "string"
+          },
+          "busca": {
+            "description": "Texto livre, ex.: placa",
+            "type": "string"
+          },
+          "maxPaginas": {
+            "description": "Padrão 3 (50 itens por página)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "clientes_pesquisar",
+      "description": "Somente leitura. Pesquisa a base de clientes (tipoCadastro: 0 todos, 1 cliente, 2 fornecedor). Por padrão NÃO devolve e-mail, telefone nem CPF/CNPJ (só se existem); use incluirContato=true só quando necessário.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "busca": {
+            "description": "Busca rápida (nome, etc.). O filtro é do sistema",
+            "type": "string"
+          },
+          "tipoCadastro": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 0
+              },
+              {
+                "type": "number",
+                "const": 1
+              },
+              {
+                "type": "number",
+                "const": 2
+              }
+            ]
+          },
+          "cidade": {
+            "type": "string"
+          },
+          "limite": {
+            "description": "Padrão 50",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "incluirContato": {
+            "description": "Inclui e-mail, telefones, CPF/CNPJ e endereço. Padrão false",
+            "type": "boolean"
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "veiculo_compra_info",
+      "description": "Somente leitura. Modal 'Informações de Entrada' do veículo: valor de compra, data, KM, vendedor/mídia/proprietário anterior (ids), formas de pagamento lançadas, total e 'Falta Informar'. Retorna transacaoId (necessário para as formas de pagamento).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "veiculoId": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Código do veículo no AutoCerto (ex.: 5756596)"
+          }
+        },
+        "required": [
+          "veiculoId"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "veiculo_compra_formas_listar",
+      "description": "Somente leitura. Lista as linhas de 'Forma de Pagamento (Desmembramento do Pagamento)' da compra: forma, descrição, vencimento, valor, itemId e total lançado.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "veiculoId": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "transacaoId": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Codigo da transação de compra (vem de veiculo_compra_info)"
+          }
+        },
+        "required": [
+          "veiculoId",
+          "transacaoId"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "veiculo_compra_formas_catalogo",
+      "description": "Somente leitura. Catálogo de formas de pagamento aceitas na compra (id + nome): boleto, cartão, cheque, dinheiro, PIX, TED, etc.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "veiculo_compra_forma_adicionar",
+      "description": "Adiciona uma linha de forma de pagamento (pagamento ao antigo proprietário) na compra do veículo. ATENÇÃO: grava em PRODUÇÃO. dry_run=true (padrão) só devolve o corpo que seria enviado; use dry_run=false somente após validar. Corpo do POST inferido do HTML do portal e ainda não validado com escrita real.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "veiculoId": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "formaPagamento": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Id da forma (ver veiculo_compra_formas_catalogo). Ex.: 13 PIX, 8 TED, 5 dinheiro"
+          },
+          "valor": {
+            "description": "Valor, ex.: 205000 ou \"205000,00\"",
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "vencimento": {
+            "description": "yyyy-mm-dd ou dd/MM/yyyy. Omitido = padrão do modal",
+            "type": "string"
+          },
+          "descricao": {
+            "type": "string"
+          },
+          "exibirFinanceiro": {
+            "description": "Lançar a despesa em Contas a Pagar. Omitido = padrão do modal",
+            "type": "boolean"
+          },
+          "lancarValorAVista": {
+            "description": "Só cartão de crédito",
+            "type": "boolean"
+          },
+          "boletoParcelado": {
+            "description": "Só boleto",
+            "type": "boolean"
+          },
+          "numeroParcelas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "valorParcela": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "transacaoId": {
+            "description": "Padrão: lido do modal de entrada",
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "dry_run": {
+            "description": "Padrão true",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "veiculoId",
+          "formaPagamento",
+          "valor"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "veiculo_compra_forma_excluir",
+      "description": "Remove uma linha de forma de pagamento da compra (itemId vem de veiculo_compra_formas_listar). ATENÇÃO: grava em PRODUÇÃO. dry_run=true (padrão) só devolve o corpo que seria enviado; use dry_run=false somente após validar. Corpo do POST inferido do HTML do portal e ainda não validado com escrita real.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "dry_run": {
+            "description": "Padrão true",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "itemId"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "veiculo_compra_salvar",
+      "description": "Salva o modal 'Informações de Entrada' (valor de compra, data, KM, observações, CRV...). Campos omitidos mantêm o valor atual. Bloqueia se a soma das formas de pagamento divergir do valor. ATENÇÃO: grava em PRODUÇÃO. dry_run=true (padrão) só devolve o corpo que seria enviado; use dry_run=false somente após validar. Corpo do POST inferido do HTML do portal e ainda não validado com escrita real.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "veiculoId": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "valorCompra": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "dataTransacao": {
+            "description": "yyyy-mm-dd ou dd/MM/yyyy [HH:mm:ss]",
+            "type": "string"
+          },
+          "quilometragem": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "observacao": {
+            "type": "string"
+          },
+          "observacaoInterna": {
+            "type": "string"
+          },
+          "numeroCrv": {
+            "type": "string"
+          },
+          "consignado": {
+            "type": "boolean"
+          },
+          "vendedorId": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "midiaId": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "clienteId": {
+            "description": "Proprietário anterior (ClienteRevenda.Codigo)",
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "clienteCrvId": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "dry_run": {
+            "description": "Padrão true",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "veiculoId"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    }
+  ]
+}

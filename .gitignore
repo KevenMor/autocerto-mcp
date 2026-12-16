@@ -1,0 +1,5 @@
+node_modules/
+.session-cookie
+.env
+*.env
+explore_docs*.ts
